@@ -1,6 +1,7 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { animate, stagger } from "animejs";
-import { GENRE_BREAKDOWN } from "@/data/uiConstants";
+import { genreBreakdown } from "@/data/uiConstants";
+import { useLibrary } from "@/lib/library";
 import albumsBgVideo from "@/assets/65390-514139029_tiny.mp4";
 
 /**
@@ -14,6 +15,8 @@ export function SpotlightCell({ item, videoRef }) {
   const contentRef   = useRef(null);
   const genreRef     = useRef(null);
   const [hovered, setHovered] = useState(false);
+  const { albums } = useLibrary();
+  const breakdown = useMemo(() => genreBreakdown(albums), [albums]);
 
   // Stagger-animate genre rows in when hovered
   useEffect(() => {
@@ -105,7 +108,7 @@ export function SpotlightCell({ item, videoRef }) {
         {isCollection && hovered ? (
           // Genre breakdown (shown on hover)
           <div ref={genreRef} className="flex flex-col gap-2.5">
-            {GENRE_BREAKDOWN.map(([genre, count]) => (
+            {breakdown.map(([genre, count]) => (
               <div key={genre} className="flex items-baseline justify-between">
                 <span className="text-[18px] font-bold text-[#c8c8c8] leading-tight tracking-tight">
                   {genre}

@@ -1,7 +1,7 @@
-import { ALBUMS, GENRES } from "@/data/albums";
+import { genresOf } from "@/lib/libraryModel";
 
 // ─── Spotlight cards (2×2 feature cells in the desktop grid) ──────────────────
-export const SPOTLIGHTS = [
+export const buildSpotlights = (albums) => [
   {
     id: "s1",
     type: "spotlight",
@@ -13,24 +13,24 @@ export const SPOTLIGHTS = [
     id: "s2",
     type: "spotlight",
     eyebrow: "COLLECTION",
-    title: `${ALBUMS.length}\nAlbums`,
+    title: `${albums.length}\nAlbums`,
     body: "Hip-Hop · R&B · J-Pop · and more",
   },
 ];
 
 // ─── Genre breakdown for COLLECTION spotlight (top 3 genres + Others) ─────────
-export const GENRE_BREAKDOWN = (() => {
+export function genreBreakdown(albums) {
   const counts = {};
-  ALBUMS.forEach((a) => { counts[a.genre] = (counts[a.genre] || 0) + 1; });
+  albums.forEach((a) => { counts[a.genre] = (counts[a.genre] || 0) + 1; });
   const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
   const othersCount = sorted.slice(3).reduce((s, [, c]) => s + c, 0);
   return [...sorted.slice(0, 3), ["Others", othersCount]];
-})();
+}
 
 // ─── Dropdown options ──────────────────────────────────────────────────────────
-export const GENRE_OPTIONS = [
+export const genreOptions = (albums) => [
   { value: "All", label: "All Genres" },
-  ...GENRES.map((g) => ({ value: g, label: g })),
+  ...genresOf(albums).map((g) => ({ value: g, label: g })),
 ];
 
 export const SORT_OPTIONS = [

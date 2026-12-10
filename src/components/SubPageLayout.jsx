@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { animate, stagger } from "animejs";
 import { cn } from "@/lib/utils";
-import { ALBUMS } from "@/data/albums";
+import { useLibrary } from "@/lib/library";
 
 export default function SubPageLayout({ children }) {
   const location = useLocation();
+  const { albums } = useLibrary();
   const titleRef = useRef(null);
   const navRef = useRef(null);
 
@@ -60,7 +61,7 @@ export default function SubPageLayout({ children }) {
             Terry's Album List
           </Link>
           <span className="text-[#444]">·</span>
-          <span className="text-[#888]">{ALBUMS.length} albums</span>
+          <span className="text-[#888]">{albums.length} albums</span>
         </div>
 
         <nav ref={navRef} className="flex items-center gap-2">
@@ -87,7 +88,7 @@ export default function SubPageLayout({ children }) {
               Terry's Album List
             </Link>
             <span className="text-[#444]">·</span>
-            <span className="text-[#888]">{ALBUMS.length} albums</span>
+            <span className="text-[#888]">{albums.length} albums</span>
           </div>
           <button
             onClick={() => mobileMenuOpen ? closeMobileMenu() : setMobileMenuOpen(true)}

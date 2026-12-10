@@ -3,8 +3,8 @@ import { animate, stagger } from "animejs";
 import { Link } from "react-router-dom";
 import Lenis from "lenis";
 
-import { ALBUMS } from "@/data/albums";
-import { SPOTLIGHTS, GENRE_OPTIONS, SORT_OPTIONS } from "@/data/uiConstants";
+import { useLibrary } from "@/lib/library";
+import { buildSpotlights, genreOptions, SORT_OPTIONS } from "@/data/uiConstants";
 import { tierGlowStyle } from "@/constants/theme";
 import { isMatch, computeSorted, buildItems, animateColumnReveal } from "@/utils/albumUtils";
 
@@ -23,6 +23,10 @@ const ROW_H   = 131;          // card height in px
 const COL_W   = 171;          // card width + 1px border
 
 export default function Home() {
+  const { albums } = useLibrary();
+  const spotlights = useMemo(() => buildSpotlights(albums), [albums]);
+  const genreOpts  = useMemo(() => genreOptions(albums), [albums]);
+
   // ── Filter / sort state ─────────────────────────────────────────────────────
   const [genre,    setGenre]    = useState("All");
   const [tier,     setTier]     = useState("All");
@@ -81,8 +85,8 @@ export default function Home() {
 
   // ── Derived state ───────────────────────────────────────────────────────────
   const sorted = useMemo(
-    () => computeSorted(genre, tier, sort, vinylOnly, sortDir, newOnly),
-    [genre, tier, sort, vinylOnly, sortDir, newOnly]
+    () => computeSorted(albums, genre, tier, sort, vinylOnly, sortDir, newOnly),
+    [albums, genre, tier, sort, vinylOnly, sortDir, newOnly]
   );
 
   const isDefault = genre === "All" && tier === "All" && sort === "Rating" && sortDir === "asc" && !vinylOnly && !newOnly && !grouped;
@@ -90,13 +94,13 @@ export default function Home() {
 
   const matchedIds = useMemo(() => {
     if (!hasFilter) return null;
-    return new Set(ALBUMS.filter((a) => isMatch(a, genre, tier, vinylOnly, newOnly)).map((a) => a.id));
-  }, [genre, tier, vinylOnly, newOnly, hasFilter]);
+    return new Set(albums.filter((a) => isMatch(a, genre, tier, vinylOnly, newOnly)).map((a) => a.id));
+  }, [albums, genre, tier, vinylOnly, newOnly, hasFilter]);
 
   /** Flat item array for both desktop grid and mobile list */
   const items = useMemo(
-    () => buildItems(sorted, isDefault, expandedId, rowCount, viewportCols, grouped),
-    [sorted, isDefault, expandedId, rowCount, viewportCols, grouped]
+    () => buildItems(sorted, isDefault, expandedId, rowCount, viewportCols, grouped, spotlights),
+    [sorted, isDefault, expandedId, rowCount, viewportCols, grouped, spotlights]
   );
 
   /** Tier section metadata used by TierHeaderStrip in grouped mode */
@@ -430,7 +434,7 @@ export default function Home() {
         <div className="flex items-center gap-2 font-mono text-[11px]">
           <span className="text-[#e8e8e8] font-bold tracking-widest">Terry's Album List</span>
           <span className="text-[#444]">·</span>
-          <span className="text-[#888]">{hasFilter ? (matchedIds?.size ?? 0) : ALBUMS.length} albums</span>
+          <span className="text-[#888]">{hasFilter ? (matchedIds?.size ?? 0) : albums.length} albums</span>
         </div>
         <nav className="flex items-center gap-2 font-mono text-[9px]">
           <Link to="/about"     className="text-[#888] hover:text-white border border-[#2a2a2a] hover:border-white px-1.5 py-0.5 tracking-widest transition-colors duration-150">ABOUT</Link>
@@ -451,7 +455,7 @@ export default function Home() {
           <div className="flex items-center gap-2 font-mono text-[11px]">
             <span className="text-[#e8e8e8] font-bold tracking-widest">Terry's Album List</span>
             <span className="text-[#444]">·</span>
-            <span className="text-[#888]">{hasFilter ? (matchedIds?.size ?? 0) : ALBUMS.length} albums</span>
+            <span className="text-[#888]">{hasFilter ? (matchedIds?.size ?? 0) : albums.length} albums</span>
           </div>
           <button
             onClick={() => mobileMenuOpen ? closeMobileMenu() : setMobileMenuOpen(true)}
@@ -543,7 +547,7 @@ export default function Home() {
       <main ref={mobileMainRef} className="flex-1 overflow-y-auto md:hidden pb-12 pt-12 no-scrollbar">
         {/* Welcome spotlight always at top */}
         <div style={{ height: 200 }} className="border-b border-[#1c1c1c] shrink-0">
-          <SpotlightCell item={SPOTLIGHTS[0]} />
+          <SpotlightCell item={spotlights[0]} />
         </div>
         <div className="border-l border-[#1c1c1c]">
           {items.filter((i) => i.type !== "empty" && i.type !== "spotlight").map((item) => {
@@ -583,7 +587,7 @@ export default function Home() {
 
         {/* Center: genre + sort dropdowns + reset */}
         <div className="flex items-center gap-3">
-          <FooterSelect value={genre} onChange={changeGenre} options={GENRE_OPTIONS} />
+          <FooterSelect value={genre} onChange={changeGenre} options={genreOpts} />
           <span className="text-[#222]">·</span>
           <div className="flex items-center gap-1">
             <FooterSelect value={sort} onChange={handleSortChange} options={SORT_OPTIONS} />

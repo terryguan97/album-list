@@ -1,6 +1,4 @@
 import { animate } from "animejs";
-import { ALBUMS } from "@/data/albums";
-import { SPOTLIGHTS } from "@/data/uiConstants";
 
 /** Sort priority for tiers: S=0 (best) … D=4 (worst) */
 export const TIER_ORDER = { S: 0, A: 1, B: 2, C: 3, D: 4 };
@@ -23,11 +21,11 @@ export function isMatch(a, g, t, vo, no) {
 }
 
 /**
- * Computes a sorted album list for the current filter/sort state.
+ * Computes a sorted copy of `albums` for the current filter/sort state.
  * When filters are active, matched albums bubble to the front;
  * both matched and unmatched groups are sorted independently.
  */
-export function computeSorted(g, t, s, vo, dir, no) {
+export function computeSorted(albums, g, t, s, vo, dir, no) {
   const hasFilter = g !== "All" || t !== "All" || vo || no;
   const asc = dir === "asc";
 
@@ -39,10 +37,10 @@ export function computeSorted(g, t, s, vo, dir, no) {
     Year:   (a, b) => asc ? a.year - b.year                          : b.year - a.year,
   }[s] ?? ((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]);
 
-  if (!hasFilter) return [...ALBUMS].sort(cmp);
+  if (!hasFilter) return [...albums].sort(cmp);
 
-  const matched   = ALBUMS.filter((a) =>  isMatch(a, g, t, vo, no)).sort(cmp);
-  const unmatched = ALBUMS.filter((a) => !isMatch(a, g, t, vo, no)).sort(cmp);
+  const matched   = albums.filter((a) =>  isMatch(a, g, t, vo, no)).sort(cmp);
+  const unmatched = albums.filter((a) => !isMatch(a, g, t, vo, no)).sort(cmp);
   return [...matched, ...unmatched];
 }
 
@@ -57,8 +55,9 @@ export function computeSorted(g, t, s, vo, dir, no) {
  * @param {number}   rowCount     - Number of grid rows visible in the viewport
  * @param {number}   viewportCols - Number of grid columns visible in the viewport
  * @param {boolean}  grouped      - Group albums into tier sections
+ * @param {object[]} spotlights   - Spotlight cards from buildSpotlights()
  */
-export function buildItems(albums, showSpotlights, expandedId, rowCount, viewportCols, grouped) {
+export function buildItems(albums, showSpotlights, expandedId, rowCount, viewportCols, grouped, spotlights) {
   if (grouped) {
     const result = [];
     let seq = 1;
@@ -92,14 +91,14 @@ export function buildItems(albums, showSpotlights, expandedId, rowCount, viewpor
 
     // s2: pinned to bottom-right of viewport via explicit grid placement
     const s2 = {
-      ...SPOTLIGHTS[1],
+      ...spotlights[1],
       gridStyle: {
         gridColumn: `${viewportCols - 2} / span 2`,
         gridRow:    `${rowCount - 2} / span 2`,
       },
     };
 
-    items.splice(s1Idx, 0, SPOTLIGHTS[0]);
+    items.splice(s1Idx, 0, spotlights[0]);
     items.push(s2);
   }
 

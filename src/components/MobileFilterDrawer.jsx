@@ -2,7 +2,8 @@ import { useRef, useEffect, useLayoutEffect } from "react";
 import { animate } from "animejs";
 import { KnobToggle } from "@/components/KnobToggle";
 import { sortGlow } from "@/constants/theme";
-import { SORT_OPTIONS, GENRE_OPTIONS } from "@/data/uiConstants";
+import { SORT_OPTIONS, genreOptions } from "@/data/uiConstants";
+import { useLibrary } from "@/lib/library";
 
 /**
  * Full-height left-side drawer for mobile filter controls.
@@ -21,6 +22,7 @@ export function MobileFilterDrawer({
   onClose, closing,
 }) {
   const drawerRef = useRef(null);
+  const { albums } = useLibrary();
 
   // Slide in on mount
   useLayoutEffect(() => {
@@ -96,7 +98,7 @@ export function MobileFilterDrawer({
           <div>
             <p className="text-[9px] tracking-widest text-[#444] mb-2 uppercase">Genre</p>
             <div className="flex flex-col">
-              {GENRE_OPTIONS.map((g) => (
+              {genreOptions(albums).map((g) => (
                 <button
                   key={g.value}
                   onClick={() => changeGenre(g.value)}
