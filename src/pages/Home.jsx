@@ -17,6 +17,12 @@ import { FooterSelect }      from "@/components/FooterSelect";
 import { TierSlider, TierSliderVertical } from "@/components/TierSlider";
 import { MobileFilterDrawer } from "@/components/MobileFilterDrawer";
 
+// List view preference, remembered across visits (localStorage; no cookie needed)
+const LIST_MODE_KEY = "album-list:list-mode";
+const readListMode = () => {
+  try { return localStorage.getItem(LIST_MODE_KEY) === "1"; } catch { return false; }
+};
+
 // ─── Grid layout constants ─────────────────────────────────────────────────────
 const CHROME  = 32 + 1 + 40; // header (32) + progress bar (1) + footer (40)
 const ROW_H   = 131;          // card height in px
@@ -38,7 +44,7 @@ export default function Home() {
   const [grouped,   setGrouped]   = useState(() => window.innerWidth < 768);
 
   // ── View mode state ─────────────────────────────────────────────────────────
-  const [listMode, setListMode] = useState(false);
+  const [listMode, setListMode] = useState(readListMode);
   const [expandedId,  setExpandedId]  = useState(null);
   const [progress,    setProgress]    = useState(0); // horizontal scroll progress 0–1
 
@@ -116,6 +122,11 @@ export default function Home() {
   const gridTemplateCols = grouped && tierSections.length > 0
     ? tierSections.map(({ numCols }) => `4px ${"171px ".repeat(numCols).trim()}`).join(" ")
     : undefined;
+
+  // Remember the list/grid choice for the next visit
+  useEffect(() => {
+    try { localStorage.setItem(LIST_MODE_KEY, listMode ? "1" : "0"); } catch { /* storage unavailable */ }
+  }, [listMode]);
 
   // ── List ↔ Grid FLIP layout animation ────────────────────────────────────────
   useLayoutEffect(() => {
